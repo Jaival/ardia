@@ -20,7 +20,9 @@ This checkout is **Ardia Lite**, a personal fork of `ardia-browser/ardia` kept b
 - `main` mirrors `upstream/main` exactly. Never commit to it.
 - `trunk` is the default branch and holds all fork work. Upstream reaches it by a merge commit from `main` (weekly
   sync PR), never a rebase.
-- `stable` builds what ships (`release` clashes with upstream's `release/*` branches on the fork). Releases start from a `v*` tag on `stable`; versions are our own, from `1.0.0`.
+- `release` builds what ships. Releases start from a `v*` tag on `release`; versions are our own, from `1.0.0`.
+- The fork carries only these three branches. Don't push upstream's other branches to it: a `release/*` branch
+  there blocks the `release` branch.
 
 ## Staying mergeable
 - Add, don't edit. Put fork code in new files: `@platform/<name>.win.ts` seams, new components, new scripts under

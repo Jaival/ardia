@@ -1,3 +1,10 @@
+> [!NOTE]
+> **Ardia Lite is not here to compete with Ardia.** This project only exists because
+> [Ardia](https://github.com/ardia-browser/ardia) is open source, and I'm grateful to the Ardia team for sharing
+> their work. Ardia Lite is my personal spin on it: the changes I wanted in my own browser, with lower memory use,
+> more speed, and a native WinUI 3 / Material 3 Expressive look on Windows and Android. It stays in sync with
+> upstream, so most of the credit goes to them. If you want the original, use Ardia and support them.
+
 <p align="center">
   <img src="apps/site/src/assets/app-icon.png" width="128" height="128" alt="Ardia's app icon">
 </p>
