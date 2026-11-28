@@ -1,0 +1,75 @@
+# FORK.md
+
+This checkout is **Ardia Lite**, a personal fork of `ardia-browser/ardia` kept by `Jaival`. These rules come after
+`AGENTS.md`. Where the two disagree, this file wins.
+
+## Goals
+- Less memory, more speed, better UX.
+- No glass. Two themes, both on both platforms: **WinUI 3** (Fluent 2, with Mica) and **Material 3 Expressive**.
+  The user picks one in settings; Windows defaults to WinUI 3, Android to Material 3 Expressive.
+- Take every upstream change without a fight.
+- Fast builds and checks.
+
+## Platforms
+- Ship **Windows x64** and **Android**. ARM64 Windows comes later.
+- Leave the Mac and iPhone code as upstream has it: don't delete, don't port, don't verify there.
+- Keep upstream's prebuilt Windows engine (`scripts/windows/engine/prebuilt.json`). Build our own only when a
+  measurement shows the engine is the problem.
+
+## Branches
+- `main` mirrors `upstream/main` exactly. Never commit to it.
+- `trunk` is the default branch and holds all fork work. Upstream reaches it by a merge commit from `main` (weekly
+  sync PR), never a rebase.
+- `release` builds what ships. Releases start from a `v*` tag on `release`; versions are our own, from `1.0.0`.
+
+## Staying mergeable
+- Add, don't edit. Put fork code in new files: `@platform/<name>.win.ts` seams, new components, new scripts under
+  `scripts/fork/`. Edit a shared upstream file only when no seam reaches it, and keep that hunk small.
+- Never reformat, reorder or rename upstream code.
+- A fix that isn't fork-specific also goes upstream as a bug-fix PR (one problem, an issue labelled `bug`), so the
+  fork carries less.
+- Keep upstream's code style, the no-comments rule included.
+
+## Design
+- One token file per theme (color, shape, type, elevation, motion). A generator writes the CSS for Windows and the
+  Compose values for Android. Layouts stay upstream's; themes change tokens and a few component skins.
+- Glass is switched off behind the Windows seams, not deleted from shared files.
+- Color follows the system: the Windows accent color, Material You on Android. Light and dark follow the system.
+- Fonts: Segoe UI Variable (WinUI 3), Roboto Flex (Material 3; bundled on Windows).
+- Mica only under WinUI 3. Material 3 uses solid tonal surfaces.
+- Motion: controls used all day answer on the press with springs that don't overshoot. Expressive bounce only for
+  rare, larger moves (a sheet, onboarding).
+- Dia parity rows in `docs/dia-feature-parity.md` are upstream's goal, not ours.
+
+## Product
+- Name **Ardia Lite**, app id `dev.jaival.ardialite`, data folder `%LOCALAPPDATA%\Ardia Lite`, `ArdiaLite.exe`.
+- No upstream services: telemetry (`ardia.dev/otel`), feedback upload (`ardia.dev/api/feedback`) and remote switches
+  (`ardia.dev/switches.json`) are off in our builds.
+- Updates come from our own feed on `Jaival/ardia` GitHub Releases, signed with our own key. Android ships as an APK
+  on GitHub Releases. Signing keys live only in GitHub Actions secrets and the owner's offline backup.
+- License: GPL-3.0 as distributed, like upstream.
+
+## What in AGENTS.md doesn't apply
+- The owner is `Jaival`, not `mantrakp04`.
+- The fleet (`mbp1`, `mbp2`, `mini`, `msi`) doesn't exist. Work runs on this Windows 11 x64 PC.
+- Upstream's release flow, nightly channel, TestFlight, site deploys, Bonzai, the vouch gate, `run-ci`, the team
+  lists and issue claiming are upstream's.
+- Codex review is optional.
+
+## Checks
+Narrowest first; the full set runs in CI on the fork.
+- `pnpm -C apps/desktop typecheck`
+- `pnpm -C apps/desktop build:win`
+- `pnpm -C apps/desktop exec node scripts/host-tests.mjs win` (or only the test files a change touches)
+- `pnpm -C apps/desktop test:graph`
+
+## Order of work
+1. Branches, skills, this file.
+2. Rename to Ardia Lite; upstream services off.
+3. Fork CI and faster checks.
+4. Baseline: private memory of all app processes at 1, 10 and 30 tabs; time to the shell's first paint.
+5. WinUI 3 with Mica on Windows.
+6. Material 3 Expressive on Windows.
+7. Material 3 Expressive on Android.
+8. Fluent on Android.
+9. Memory work against the baseline's targets.
