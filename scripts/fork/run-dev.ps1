@@ -1,6 +1,6 @@
 param(
   [int]$Port = 9333,
-  [string]$DevRoot = (Join-Path $PSScriptRoot "..\..\..\win-dev"),
+  [string]$DevRoot = (Join-Path $env:LOCALAPPDATA "ArdiaLiteDev"),
   [switch]$Rebuild
 )
 

@@ -7,7 +7,7 @@ Read `FORK.md` first: it holds every decision. This note is the state of the wor
   Remote `upstream` = `ardia-browser/ardia`, set to fetch no tags.
 - `FORK.md` loaded from `CLAUDE.md`; mattpocock skills enabled in `.claude/settings.json`.
 - README note at the top: a thankful fork, not a competitor.
-- Local Windows dev build works: `pwsh scripts/fork/run-dev.ps1` fetches the pinned x64 engine into `..\win-dev`
+- Local Windows dev build works: `pwsh scripts/fork/run-dev.ps1` fetches the pinned x64 engine into `%LOCALAPPDATA%\ArdiaLiteDev`
   (outside the repo) on first run, builds `--mode win`, assembles a test build and starts it with a scratch
   `ARDIA_DATA_DIR` and CDP on port 9333. `-Rebuild` rebuilds the UI.
 
