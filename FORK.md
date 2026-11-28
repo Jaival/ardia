@@ -51,6 +51,12 @@ This checkout is **Ardia Lite**, a personal fork of `ardia-browser/ardia` kept b
 - Updates come from our own feed on `Jaival/ardia` GitHub Releases, signed with our own key. Android ships as an APK
   on GitHub Releases. Signing keys live only in GitHub Actions secrets and the owner's offline backup.
 - License: GPL-3.0 as distributed, like upstream.
+- Every release records the upstream it's built on: the upstream app version (`scripts/windows/project-version.ps1`),
+  the upstream commit (`git merge-base <tag> main`), the engine release and Chromium version
+  (`scripts/windows/engine/prebuilt.json`) and the upstream Android version (`apps/phone/app.json`). CI writes them at
+  the top of the GitHub release text ("Based on Ardia 0.2.49 (`e7a4989`), engine Chromium 158.0.8127.88", linking
+  upstream's commit and release), in a `lite-base.json` release asset, and in `Ardia.build.json`; Settings › About
+  shows "Based on Ardia <version>". The version itself stays plain (`1.0.0`, no `+ardia.*` build metadata).
 
 ## What in AGENTS.md doesn't apply
 - The owner is `Jaival`, not `mantrakp04`.
