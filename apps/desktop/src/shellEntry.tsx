@@ -70,6 +70,7 @@ import { InWindowPlayer } from "./InWindowPlayer";
 import { startUpdates } from "@platform/updater";
 import { noticeLaunch } from "@platform/launchNotice";
 import { applyUpstreamServices } from "@platform/upstreamServices";
+import { applyShellTheme } from "@platform/shellTheme";
 import { hostSwitchesFetch, killSwitchesAvailable } from "./hostKillSwitches";
 import { startKillSwitches } from "../../browser/src/platform/killSwitchesLaunch";
 import { noteSwitchRefresh } from "../../browser/src/state/telemetry/updateCounts";
@@ -139,6 +140,7 @@ function FirstWindowCommitted({ typeahead, launch }: { typeahead: boolean; launc
 
 async function start() {
   applyUpstreamServices();
+  applyShellTheme();
   setSharedCommands((command) => Object.hasOwn(COMMANDS, command) && !LINUX_APP_COMMANDS.has(command));
   if (!ardiaHost) throw new Error("The Linux desktop UI requires an Ardia native host");
   setNewTabPrewarm(false);

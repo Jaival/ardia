@@ -454,7 +454,7 @@ test("the linux and win builds keep the Mac twins and Mac glass out", { timeout:
   for (const mode of ["linux", "win"]) {
     const { ids, chunks } = await productionGraph(mode);
     assert.deepEqual(ids.filter((id) => id.startsWith(`${desktop}platform/mac/`) || /\.mac\.tsx?$/.test(id)), [], `${mode} has a Mac twin`);
-    assert.ok(ids.includes(`${desktop}platform/windowGlass.desktop.ts`), `${mode} takes the no-op window glass`);
+    assert.ok(ids.includes(`${desktop}platform/windowGlass.desktop.ts`) || ids.includes(`${desktop}platform/windowGlass.${mode}.ts`), `${mode} takes the no-op window glass`);
     assert.ok(!chunks.some((chunk) => chunk.code.includes("shell.backdropRegions")), `${mode} asks for Mac backdrop glass`);
   }
 });

@@ -11,6 +11,7 @@ import { useBrowser } from "../browser/store";
 import { hideKeyedToast, showToast, useToasts } from "../app/toasts";
 import { focusedWindowOf } from "../windows/ui";
 import { useBasePalette } from "./basePalette";
+import { builtInTheme } from "./builtInTheme";
 import { CONFIG_FILE, launchRestoreSession, readConfig } from "./configSettings";
 import { schemaFiles } from "./configSchema";
 import { reloadHooks } from "../automation/hookRules";
@@ -87,7 +88,8 @@ function readPluginTheme(name: string, plugin: string, id: string, problems: str
 }
 
 function readTheme(name: string | null, problems: string[]): ThemeParts {
-  if (!name || !defaults) return NO_THEME;
+  if (!defaults) return NO_THEME;
+  if (!name) return builtInTheme() ?? NO_THEME;
   const pluginTheme = parsePluginThemeKey(name);
   if (pluginTheme) return readPluginTheme(name, pluginTheme.plugin, pluginTheme.id, problems);
   const file = themeFile(name);

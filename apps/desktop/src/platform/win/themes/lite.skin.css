@@ -1,0 +1,111 @@
+:root[data-lite-theme] body,
+:root[data-lite-theme].ardia-popover-surface body {
+  font-family: var(--lite-font);
+  font-size: var(--lite-font-size-body);
+  color: var(--lite-text-primary);
+}
+
+:root[data-lite-theme] .ardia-header-button {
+  border-radius: var(--lite-radius-control);
+  transition: background-color var(--lite-duration-fast) linear;
+}
+
+:root[data-lite-theme] .ardia-header-button:hover {
+  background: var(--lite-fill-subtle-secondary);
+}
+
+:root[data-lite-theme] .ardia-header-button:active {
+  background: var(--lite-fill-subtle-tertiary);
+  transition: none;
+}
+
+:root[data-lite-theme] .ardia-current-space,
+:root[data-lite-theme] .ardia-current-space-measure {
+  font-size: var(--lite-font-size-body);
+}
+
+:root[data-lite-theme] .ardia-linux button:focus-visible,
+:root[data-lite-theme] .ardia-window-controls [role="button"]:focus-visible {
+  outline: 2px solid var(--lite-stroke-focus-outer);
+  outline-offset: 1px;
+  box-shadow: inset 0 0 0 1px var(--lite-stroke-focus-inner);
+}
+
+:root[data-lite-theme] .ardia-linux ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+:root[data-lite-theme] .ardia-linux ::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  border-radius: 6px;
+  background-color: var(--lite-stroke-control-strong);
+  background-clip: padding-box;
+}
+
+:root[data-lite-theme] .ardia-linux ::-webkit-scrollbar-thumb:hover {
+  border-width: 3px;
+  background-color: var(--lite-text-secondary);
+}
+
+:root[data-lite-theme] .ardia-menu-item.expanded:not(.disabled) {
+  background: var(--lite-fill-subtle-secondary);
+  color: inherit;
+}
+
+:root[data-lite-backdrop="mica"] [data-ardia-glass-base] {
+  background: var(--lite-background-base) !important;
+}
+
+:root[data-lite-backdrop="mica"] [data-ardia-glass-tint],
+:root[data-lite-backdrop="mica"] [data-ardia-film-grain] {
+  display: none;
+}
+
+:root[data-lite-theme] .ardia-popover-list,
+:root[data-lite-theme] .ardia-popover-downloads {
+  padding: 4px;
+  color: var(--lite-text-primary);
+  font-size: var(--lite-font-size-body);
+}
+
+:root[data-lite-theme] .ardia-popover-heading {
+  padding: 6px 12px 4px;
+  font-size: var(--lite-font-size-caption);
+  color: var(--lite-text-secondary);
+}
+
+:root[data-lite-theme] .ardia-popover-row {
+  min-height: 32px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: var(--lite-radius-control);
+}
+
+:root[data-lite-theme] .ardia-popover-row:not(:disabled):hover,
+:root[data-lite-theme] .ardia-popover-row:focus-visible {
+  background: var(--lite-fill-subtle-secondary);
+}
+
+:root[data-lite-theme] .ardia-popover-row:not(:disabled):active {
+  background: var(--lite-fill-subtle-tertiary);
+}
+
+:root[data-lite-theme] .ardia-popover-row-detail {
+  opacity: 1;
+  color: var(--lite-text-secondary);
+  font-size: var(--lite-font-size-caption);
+}
+
+:root[data-lite-theme] .ardia-popover-downloads,
+:root[data-lite-theme] .ardia-popover-downloads[data-ardia-dark="true"] {
+  --ardia-popover-secondary: var(--lite-text-secondary);
+  --ardia-popover-hover: var(--lite-fill-subtle-secondary);
+  --ardia-popover-accent: var(--lite-accent-default);
+  --ardia-popover-warning: var(--lite-fill-system-critical);
+}
+
+:root[data-lite-backdrop="mica"][data-lite-scheme="light"][data-lite-window-scheme="dark"] body,
+:root[data-lite-backdrop="mica"][data-lite-scheme="dark"][data-lite-window-scheme="light"] body {
+  background: var(--lite-background-base);
+}

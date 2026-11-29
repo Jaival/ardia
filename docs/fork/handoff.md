@@ -59,6 +59,42 @@ Read `FORK.md` first: it holds every decision. This note is the state of the wor
   hidden instance. Results and proposed targets: `docs/fork/baseline.md`. Warm first paint 944 ms; 163 / 176 / 353 /
   660 MB private working set. Targets accepted: no tabs ≤ 120 MB, 30 tabs ≤ 550 MB, warm first paint ≤ 700 ms.
 
+## Done: step 5, WinUI 3 with Mica on Windows (2026-11-29)
+- **One token file per theme:** `design/tokens/winui3.json` holds Fluent 2 tokens (color per appearance, shape, type,
+  elevation, motion) and a `roles` map from upstream's color roles (`apps/browser/src/components/ui/tokens.ts`) to
+  those tokens. Roles without a clear Fluent match keep upstream's values.
+- **Generator:** `node scripts/fork/themes.mjs [--check]` writes `apps/desktop/src/platform/win/themes/<name>.theme.ts`
+  (upstream's theme file format: roles, `type`, `metrics.radius`) and `<name>.vars.css` (`--lite-*` variables, light
+  by default, dark under `data-lite-scheme="dark"`). The Compose output for Android comes in step 7.
+- **Applied through upstream's own theme pipeline.** New `apps/browser/src/state/config/builtInTheme.ts`. In
+  `configFiles.ts`, `readTheme` returns the built-in theme when `config.json` names no theme (2 lines). A user
+  theme file still wins over it. Seams `@platform/shellTheme` and `@platform/popoverTheme` (`.win.ts` applies,
+  `.desktop.ts` no-op) are called from `shellEntry.tsx` and `popoverEntry.tsx` (one line each).
+  `platform/win/liteTheme.ts` holds the theme registry (`LITE_THEMES`), so step 6 adds a second entry and the picker.
+- **Glass off, Mica on.** `nativeGlass.win.ts` turns web liquid glass off (the "Glass/Classic" style row hides).
+  `windowGlass.win.ts` sends the root `WindowBackdrop` down its native path, which paints nothing. The engine already
+  sets `DWMSBT_MAINWINDOW` and a transparent shell, so Mica shows. Floating glass surfaces (peek, floating sidebar)
+  get the solid Fluent base color through `platform/win/themes/lite.skin.css`. That file also holds the few
+  component skins: font, header buttons, focus ring, scrollbars, menus, popover rows.
+- **Mica scheme guard.** The engine sets Mica's light/dark from the system once, at window creation. When the app's
+  appearance differs from it (forced in Settings, or the system flips mid-session), the body gets the solid
+  `background.base` instead of mismatched Mica.
+- Type: Segoe UI Variable Text (falls back to Segoe UI on Windows 10), Cascadia Mono. Body 14, caption 12. Radii 4
+  (controls, rows, tiles) and 8 (panels, sheets).
+- **Tools:** `scripts/fork/look.mjs` starts a hidden instance and saves light and dark CDP screenshots plus an
+  `--eval` result. `--window` adds a real window capture with Mica (`scripts/fork/window-shot.ps1`: raises the
+  window without focusing it, copies it from the screen).
+- Upstream test edit: `module-graph.test.mjs` "keep the Mac glass out" now also accepts `windowGlass.win.ts`.
+- **Verified:** typecheck; `build:win`; host tests win (1356 pass, 0 fail) and linux (1415 pass); `test:graph`
+  25/25; `liteTheme.test.mjs` (generated files fresh, theme passes upstream's theme checks, seams). Captures: shell,
+  new tab, app menu and settings in light (CDP) and dark (real window with Mica). Light Mica itself wasn't seen:
+  this PC runs dark, and the owner's system setting stays untouched.
+- **Speed and memory:** interleaved A/B on the same machine, 3 rounds. Theme vs. the same code without the Windows
+  seams: warm first paint 1068/1095/1070 ms vs 1197/1127/1176 ms, first run 1.6–2.1 s vs 2.7–3.3 s, shell-only
+  private working set 156–158 MB vs 169–175 MB. Dropping the WebGL glass and grain backdrop is the likely cause.
+  The full `baseline.mjs` run: 151 / 233 / 337 / 644 MB at shell, 1, 10, 30 tabs; warm first paint 1180 ms. The
+  control also reads ~1.17 s today, so the gap to step 4's 944 ms comes from the machine, not the theme.
+
 ## Facts learned
 - Machine: Windows 11 x64, Node 26 (repo asks for 24, works), pnpm 12.21.0 installed globally (no corepack).
 - `typecheck`, `build:win` and `test:graph` (25/25, ~100 s) pass on upstream `e7a498954`.
@@ -69,7 +105,12 @@ Read `FORK.md` first: it holds every decision. This note is the state of the wor
 - `shellPainted.test.mjs` "the first window commit announces the paint…" fails here because the checkout has CRLF
   line endings and the test's regex reads `webui_host_calls.cc` with `\n`. Step 3: fix the line endings
   (`.gitattributes` or `core.autocrlf false`) rather than the test.
-- Glass shows up in 126 shared UI files (31 in `apps/desktop/src`).
+- Glass shows up in 126 shared UI files (31 in `apps/desktop/src`). On Windows, two seams turn it all off (step 5).
+- **No route to the Windows accent color without an engine change.** CSS `AccentColor` gives Chromium's fixed
+  `#0075FF`, even with `--enable-features=CSSSystemAccentColor`. `chrome://theme/colors.css` doesn't load in the
+  shell, and no `ArdiaShell.*` call reads `HKCUSoftwareMicrosoftWindowsDWMAccentColor`. Step 5 uses Fluent's
+  default accent `#0078D4`.
+- CDP screenshots draw a transparent shell as white; only a screen capture of the window shows Mica.
 - The phone app already depends on `@expo/ui` (Jetpack Compose on Android).
 - **Names compiled into the prebuilt engine:** data folder `Ardia WebUI` (`chrome.dll`: data folder, start-at-login
   value, test-gate real-folder list), `Ardia WebUI\Chromium` (`chrome_elf.dll`, `notification_helper.exe`), app id
@@ -97,8 +138,17 @@ Read `FORK.md` first: it holds every decision. This note is the state of the wor
 - **Updates before any release.** A shippable build carries upstream's `windows-update.pem` and update code, so it
   would look for and trust upstream's updates. The release step must point it at our feed and key first.
 
-## Next: step 5
-WinUI 3 with Mica on Windows (`FORK.md` › Design): one token file per theme, a generator for the Windows CSS, glass
-off behind the `.win.ts` seams, Mica under WinUI 3 only, system accent and light/dark, Segoe UI Variable. First
-check the first `lite.yml` run on GitHub and fix what fails there. Re-run `baseline.mjs` after the theme lands to
-see that first paint and shell memory did not regress.
+- **System accent color.** Needs an engine host call (e.g. `ArdiaShell.systemAccent` reading the DWM accent, plus an
+  event on change). Then `liteTheme.ts` derives the `accent.*` tokens from it at startup. This is the first engine
+  change the fork would need; bundle it with the data-folder engine build if that option is chosen.
+- **Settings window stays opaque.** Its fill is `look.windowFill` in upstream's `components/settings/tokens.ts`
+  (`#1E1E1E`/light), not a theme role. Mica there needs an upstream edit or a role; low value (rare window).
+- **Motion tokens** reach only the desktop CSS. RN motion (`components/ui/motion.ts`) isn't part of the theme file
+  format, so controls keep upstream's motion (already press-first, no overshoot).
+
+## Next: step 6
+Material 3 Expressive on Windows (`FORK.md` › Design): add `design/tokens/material3.json` (M3 color roles from the
+system accent as seed, tonal surfaces, no Mica: `"backdrop": "solid"`), register it in `LITE_THEMES`, and add the
+Settings picker (Appearance pane; the "Theme" row already means light/dark, so name it "Style" or "Design").
+Switching is live: `setBuiltInTheme` + `reconcileConfig(false)`. Roboto Flex is bundled on Windows. Check the
+Mica guard and the glass-surface skin under a solid backdrop. Re-run `baseline.mjs` and an A/B against WinUI 3.
