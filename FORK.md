@@ -66,7 +66,8 @@ This checkout is **Ardia Lite**, a personal fork of `ardia-browser/ardia` kept b
 - Codex review is optional.
 
 ## Checks
-Narrowest first; the full set runs in CI on the fork.
+Narrowest first; the full set runs in CI on the fork (`.github/workflows/lite.yml`). Check out with LF line
+endings (`git config core.autocrlf false`): some tests read sources and expect `\n`.
 - `pnpm -C apps/desktop typecheck`
 - `pnpm -C apps/desktop build:win`
 - `pnpm -C apps/desktop exec node scripts/host-tests.mjs win` (or only the test files a change touches)

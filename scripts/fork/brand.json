@@ -120,6 +120,38 @@
         "to": "Description: \"Open Ardia Lite\"",
         "count": 1
       }
+    ],
+    "installer-check.ps1": [
+      {
+        "from": "{47A92F18-32B0-4548-A1EF-72C217FE1836}_is1",
+        "to": "dev.jaival.ardialite_is1",
+        "count": 1
+      },
+      {
+        "from": "\"Programs\\Ardia\"",
+        "to": "\"Programs\\Ardia Lite\"",
+        "count": 1
+      },
+      {
+        "from": "Start Menu\\Programs\\Ardia.lnk",
+        "to": "Start Menu\\Programs\\Ardia Lite.lnk",
+        "count": 1
+      },
+      {
+        "from": "\"Ardia.exe\"",
+        "to": "\"ArdiaLite.exe\"",
+        "count": 4
+      },
+      {
+        "from": "DisplayName -ne \"Ardia\"",
+        "to": "DisplayName -ne \"Ardia Lite\"",
+        "count": 1
+      },
+      {
+        "from": "ApplicationName -ne \"Ardia\"",
+        "to": "ApplicationName -ne \"Ardia Lite\"",
+        "count": 2
+      }
     ]
   },
   "engine": []

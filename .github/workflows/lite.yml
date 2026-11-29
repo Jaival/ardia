@@ -1,0 +1,86 @@
+name: Lite
+
+on:
+  push:
+    branches: [nightly, stable]
+  pull_request:
+    branches: [nightly, stable]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lite-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm -C apps/desktop typecheck
+      - name: Module graph
+        run: pnpm -C apps/desktop test:graph
+      - name: Host tests, Windows mode
+        working-directory: apps/desktop
+        run: node scripts/host-tests.mjs win
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out with LF line endings
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          "OUT=$env:RUNNER_TEMP\lite-package" >> $env:GITHUB_ENV
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the desktop UI for Windows
+        run: pnpm -C apps/desktop build:win
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            packages/core-rs/target
+          key: lite-rust-${{ runner.os }}-${{ hashFiles('packages/core-rs/rust-toolchain.toml', 'packages/core-rs/Cargo.lock') }}
+          restore-keys: lite-rust-${{ runner.os }}-
+      - name: Assemble Ardia Lite and make its installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/fork/package.ps1 -Out $env:OUT -Version 1.0.0
+      - name: Install and uninstall Ardia Lite
+        shell: pwsh
+        run: scripts/fork/branded.ps1 -Script installer-check.ps1 -Arguments @{ Setup = "$env:OUT/installer/ArdiaLite-Setup-x64.exe" }
+      - name: Start Ardia Lite and check it calls no upstream service
+        shell: pwsh
+        run: scripts/fork/smoke.ps1 -App "$env:OUT/ArdiaLite"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ArdiaLite-Setup-x64
+          path: ${{ env.OUT }}/installer
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

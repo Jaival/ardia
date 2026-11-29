@@ -283,7 +283,7 @@ test("late temporary surface creation releases its private native lifetime witho
 });
 
 test("current shared domain wrappers use the production Linux Expo adapter", () => {
-  const loader = fileURLToPath(new URL("../scripts/host-contract-loader.mjs", import.meta.url));
+  const loader = new URL("../scripts/host-contract-loader.mjs", import.meta.url).href;
   const fixture = fileURLToPath(new URL("../scripts/host-contract-production.mjs", import.meta.url));
   const result = spawnSync(process.execPath, ["--experimental-strip-types", "--import", loader, fixture], { encoding: "utf8", timeout: 10000 });
   assert.equal(result.status, 0, result.stderr);

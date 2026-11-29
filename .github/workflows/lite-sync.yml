@@ -1,0 +1,54 @@
+name: Lite sync
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lite-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps:
+      - name: Mirror upstream main into main
+        env:
+          GH_TOKEN: ${{ secrets.LITE_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Add a LITE_SYNC_TOKEN secret: a fine-grained token for ${{ github.repository }} with Contents, Pull requests and Workflows read and write. The built-in token can't push upstream's workflow files to main."
+            exit 1
+          fi
+          gh api -X POST "repos/${{ github.repository }}/merge-upstream" -f branch=main --jq '"main: \(.merge_type) from \(.base_branch)"'
+      - name: Keep only the fork's workflows on
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/actions/workflows" --paginate --jq '.workflows[] | select(.state == "active") | select(.path | test("^\\.github/workflows/lite[^/]*\\.ya?ml$") | not) | "\(.id) \(.path)"' |
+          while read -r id path; do
+            gh api -X PUT "repos/$REPO/actions/workflows/$id/disable"
+            echo "turned off $path"
+          done
+      - name: Open the sync pull request into nightly
+        env:
+          GH_TOKEN: ${{ secrets.LITE_SYNC_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ahead=$(gh api "repos/$REPO/compare/nightly...main" --jq .ahead_by)
+          if [ "$ahead" = "0" ]; then echo "nightly already has main"; exit 0; fi
+          open=$(gh pr list -R "$REPO" --base nightly --head main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then echo "sync pull request #$open is open, now $ahead commits"; exit 0; fi
+          gh pr create -R "$REPO" --base nightly --head main --title "Sync upstream ($(date -u +%Y-%m-%d))" --body "Merges $ahead upstream commits from main into nightly. Merge with a merge commit, never a rebase or squash (FORK.md)."

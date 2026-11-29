@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { desktopMode } from "../desktopModes.ts";
 
 const APP = fileURLToPath(new URL("../", import.meta.url));
-const LOADER = fileURLToPath(new URL("../scripts/host-test-loader.mjs", import.meta.url));
+const LOADER = new URL("../scripts/host-test-loader.mjs", import.meta.url).href;
 const MODE = desktopMode(process.env.ARDIA_DESKTOP_MODE ?? "linux");
 const NO_WEBKIT_TWIN = `platformFeatures.${MODE}`;
 const MODE_HAS_WEBKIT = !existsSync(new URL(`../../browser/src/lib/${NO_WEBKIT_TWIN}.ts`, import.meta.url));

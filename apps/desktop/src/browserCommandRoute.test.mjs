@@ -24,8 +24,12 @@ function fakeClock() {
 }
 
 const turn = () => new Promise((resolve) => setImmediate(resolve));
-const until = async (condition) => {
-  while (!condition()) await turn();
+const until = async (condition, ms = 5000) => {
+  const deadline = Date.now() + ms;
+  while (!condition()) {
+    if (Date.now() > deadline) throw new Error(`still waiting after ${ms} ms for ${condition}`);
+    await turn();
+  }
 };
 
 function watch() {
@@ -44,10 +48,13 @@ function browserRenderer(windowId, focus, timers) {
 }
 
 async function route(settings, clock, watcher, command, windows, options = {}) {
-  const heard = watcher.count("here");
   const runs = watcher.count("run");
+  let heard = 0;
+  const hear = ({ data }) => { if (data?.type === "here") heard += 1; };
+  settings.addEventListener("message", hear);
   const routed = routeToBrowserWindow({ channel: settings, command, timers: clock, gatherMs: 150, answerMs: 1500, ...options });
-  await until(() => watcher.count("here") >= heard + windows);
+  await until(() => heard >= windows);
+  settings.removeEventListener("message", hear);
   clock.advance(options.gatherMs ?? 150);
   if (windows) await until(() => watcher.count("run") > runs);
   return routed;

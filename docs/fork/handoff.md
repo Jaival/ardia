@@ -28,6 +28,32 @@ Read `FORK.md` first: it holds every decision. This note is the state of the wor
 - Verified: typecheck, `build:win`, the touched host tests in win mode, `run-dev.ps1 -Rebuild` over CDP (title
   "Ardia Lite", no `ardia.dev` request in 95 s, past the 30 s daily ping).
 
+## Done: step 3 (2026-11-29)
+- **Fork CI** `.github/workflows/lite.yml` on pushes and PRs to `nightly`/`stable`: an Ubuntu job (typecheck,
+  `test:graph`, host tests in win mode) and a Windows job (`build:win`, `scripts/fork/package.ps1`, the branded
+  `installer-check.ps1` install/uninstall, `scripts/fork/smoke.ps1`, installer uploaded as an artifact for 14 days).
+  No release is published yet.
+- **One packaging script** `scripts/fork/package.ps1 -Out <dir> [-Engine <dir>] [-Version 1.0.0]`: migrator,
+  update verifier, shippable `assemble-lite`, branded `dependency-check`, branded `make-installer` →
+  `<dir>\ArdiaLite` and `<dir>\installer\ArdiaLite-Setup-x64.exe`. Same steps locally and in CI.
+- `scripts/fork/branded.ps1 -Script <name> -Arguments @{...}` runs any `scripts/windows` script from the branded
+  copy. `brand.json` now also brands `installer-check.ps1`.
+- `scripts/fork/smoke.ps1 -App <dir>`: starts a hidden test copy, fails unless the title is "Ardia Lite" and no
+  `ardia.dev` request happens in 40 s.
+- **Weekly sync** `.github/workflows/lite-sync.yml` (Mondays, or by hand): mirrors upstream into `main`
+  (`merge-upstream`), turns off every workflow that isn't `lite*.yml`, opens a `main` → `nightly` PR. Needs the
+  owner's `LITE_SYNC_TOKEN` secret (fine-grained, this repo, Contents + Pull requests + Workflows read/write): the
+  built-in token can't push upstream's workflow files, and PRs it opens don't start CI.
+- **Why `test:host` took 30+ minutes:** `browserCommandRoute.test.mjs` hung forever. Its `until` loop had no
+  deadline, and it counted `here` replies on its own `BroadcastChannel`, which can hear them before the router
+  does; the router then picked no window. Fixed in the test (count on the router's channel, 5 s deadline). Now
+  `test:host` (3 modes) takes 80 s, win mode 27 s. Two tests passed a Windows path to `--import`
+  (`hostContract`, `nativeSettingsHost`); they pass a `file://` URL now. All three are upstream bug-fix candidates.
+- Line endings: this checkout now has `core.autocrlf false` and LF files; CI sets the same. `shellPainted` passes.
+- Verified: `test:host` linux/win/mac all pass; `package.ps1` built the installer here (141 MB, "Ardia Lite
+  Setup" 1.0.0); smoke passed on the dev and the shippable build. The install check was not run here: this PC
+  has upstream Ardia, and the installer uses the same registry names (below). It runs on the clean CI runner.
+
 ## Facts learned
 - Machine: Windows 11 x64, Node 26 (repo asks for 24, works), pnpm 12.21.0 installed globally (no corepack).
 - `typecheck`, `build:win` and `test:graph` (25/25, ~100 s) pass on upstream `e7a498954`.
@@ -59,8 +85,14 @@ Read `FORK.md` first: it holds every decision. This note is the state of the wor
   3. Keep `Ardia WebUI` until then: shares the profile with an installed upstream Ardia (this PC has one).
   Until decided, builds keep upstream's folder; dev runs use a scratch `ARDIA_DATA_DIR`, and nothing ships yet.
 - App id: `dev.jaival.ardialite` is the installer id only; Windows sees `Ardia.Browser` until our own engine.
+- **Side by side with upstream Ardia.** The installer still writes `ArdiaHTM`, `StartMenuInternet\Ardia`,
+  `RegisteredApplications\Ardia` and the `Ardia WebUI` login item, because the engine reads those names. Installing
+  Ardia Lite next to upstream Ardia takes over its browser registration, and uninstalling removes it. Same fix as
+  the data folder: same-length patches or our own engine.
+- **Updates before any release.** A shippable build carries upstream's `windows-update.pem` and update code, so it
+  would look for and trust upstream's updates. The release step must point it at our feed and key first.
 - Memory and start-time targets wait for the step 4 baseline.
 
-## Next: step 3
-Fork CI and faster checks: build the branded installer with the copied `make-installer.ps1`, brand
-`installer-check.ps1`, fix the CRLF test failure, and find why `test:host` is slow.
+## Next: step 4
+Baseline: private memory of all app processes at 1, 10 and 30 tabs; time to the shell's first paint. Build on
+`smoke.ps1` (hidden test copy + CDP). First check the first `lite.yml` run on GitHub and fix what fails there.
