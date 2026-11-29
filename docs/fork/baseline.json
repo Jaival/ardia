@@ -1,0 +1,176 @@
+{
+  "measuredAt": "2026-11-29T00:34:04.721Z",
+  "build": null,
+  "machine": "Intel(R) Core(TM) i7-14700HX | 32 GB | Microsoft Windows 11 Home 26300",
+  "settings": {
+    "launches": 6,
+    "tabCounts": [
+      1,
+      10,
+      30
+    ],
+    "settleSeconds": 15,
+    "samples": 3
+  },
+  "firstPaint": {
+    "firstRunMs": 2538,
+    "warmMs": [
+      916,
+      1073,
+      944,
+      983,
+      926
+    ],
+    "warmMedianMs": 944
+  },
+  "memory": {
+    "shellOnly": {
+      "processes": 8,
+      "privateBytes": 360374272,
+      "privateWorkingSet": 170573824,
+      "byKind": {
+        "browser": {
+          "count": 1,
+          "privateBytes": 42487808,
+          "privateWorkingSet": 30404608
+        },
+        "crashpad-handler": {
+          "count": 2,
+          "privateBytes": 9199616,
+          "privateWorkingSet": 3497984
+        },
+        "gpu-process": {
+          "count": 1,
+          "privateBytes": 167522304,
+          "privateWorkingSet": 38842368
+        },
+        "utility:NetworkService": {
+          "count": 1,
+          "privateBytes": 16347136,
+          "privateWorkingSet": 6279168
+        },
+        "utility:StorageService": {
+          "count": 1,
+          "privateBytes": 10612736,
+          "privateWorkingSet": 3227648
+        },
+        "renderer": {
+          "count": 2,
+          "privateBytes": 114204672,
+          "privateWorkingSet": 88322048
+        }
+      }
+    },
+    "tabs1": {
+      "processes": 9,
+      "privateBytes": 425828352,
+      "privateWorkingSet": 184528896,
+      "byKind": {
+        "browser": {
+          "count": 1,
+          "privateBytes": 47570944,
+          "privateWorkingSet": 35524608
+        },
+        "crashpad-handler": {
+          "count": 2,
+          "privateBytes": 9252864,
+          "privateWorkingSet": 3526656
+        },
+        "gpu-process": {
+          "count": 1,
+          "privateBytes": 212418560,
+          "privateWorkingSet": 43290624
+        },
+        "utility:NetworkService": {
+          "count": 1,
+          "privateBytes": 16609280,
+          "privateWorkingSet": 6524928
+        },
+        "utility:StorageService": {
+          "count": 1,
+          "privateBytes": 10633216,
+          "privateWorkingSet": 3248128
+        },
+        "renderer": {
+          "count": 3,
+          "privateBytes": 129343488,
+          "privateWorkingSet": 92413952
+        }
+      }
+    },
+    "tabs10": {
+      "processes": 18,
+      "privateBytes": 711200768,
+      "privateWorkingSet": 370638848,
+      "byKind": {
+        "browser": {
+          "count": 1,
+          "privateBytes": 54771712,
+          "privateWorkingSet": 42528768
+        },
+        "crashpad-handler": {
+          "count": 2,
+          "privateBytes": 9269248,
+          "privateWorkingSet": 3538944
+        },
+        "gpu-process": {
+          "count": 1,
+          "privateBytes": 216465408,
+          "privateWorkingSet": 45793280
+        },
+        "utility:NetworkService": {
+          "count": 1,
+          "privateBytes": 17207296,
+          "privateWorkingSet": 7127040
+        },
+        "utility:StorageService": {
+          "count": 1,
+          "privateBytes": 10850304,
+          "privateWorkingSet": 3477504
+        },
+        "renderer": {
+          "count": 12,
+          "privateBytes": 402636800,
+          "privateWorkingSet": 268173312
+        }
+      }
+    },
+    "tabs30": {
+      "processes": 38,
+      "privateBytes": 1300238336,
+      "privateWorkingSet": 692420608,
+      "byKind": {
+        "browser": {
+          "count": 1,
+          "privateBytes": 78188544,
+          "privateWorkingSet": 64700416
+        },
+        "crashpad-handler": {
+          "count": 2,
+          "privateBytes": 9318400,
+          "privateWorkingSet": 3588096
+        },
+        "gpu-process": {
+          "count": 1,
+          "privateBytes": 255586304,
+          "privateWorkingSet": 47054848
+        },
+        "utility:NetworkService": {
+          "count": 1,
+          "privateBytes": 18792448,
+          "privateWorkingSet": 8704000
+        },
+        "utility:StorageService": {
+          "count": 1,
+          "privateBytes": 11395072,
+          "privateWorkingSet": 4005888
+        },
+        "renderer": {
+          "count": 32,
+          "privateBytes": 926957568,
+          "privateWorkingSet": 564367360
+        }
+      }
+    }
+  }
+}

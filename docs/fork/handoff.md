@@ -54,6 +54,11 @@ Read `FORK.md` first: it holds every decision. This note is the state of the wor
   Setup" 1.0.0); smoke passed on the dev and the shippable build. The install check was not run here: this PC
   has upstream Ardia, and the installer uses the same registry names (below). It runs on the clean CI runner.
 
+## Done: step 4 baseline (2026-11-29, ran during step 3)
+- `node scripts/fork/baseline.mjs` (`--help`): first paint and private memory at shell only, 1, 10 and 30 tabs in a
+  hidden instance. Results and proposed targets: `docs/fork/baseline.md`. Warm first paint 944 ms; 163 / 176 / 353 /
+  660 MB private working set. Targets accepted: no tabs ≤ 120 MB, 30 tabs ≤ 550 MB, warm first paint ≤ 700 ms.
+
 ## Facts learned
 - Machine: Windows 11 x64, Node 26 (repo asks for 24, works), pnpm 12.21.0 installed globally (no corepack).
 - `typecheck`, `build:win` and `test:graph` (25/25, ~100 s) pass on upstream `e7a498954`.
@@ -91,8 +96,9 @@ Read `FORK.md` first: it holds every decision. This note is the state of the wor
   the data folder: same-length patches or our own engine.
 - **Updates before any release.** A shippable build carries upstream's `windows-update.pem` and update code, so it
   would look for and trust upstream's updates. The release step must point it at our feed and key first.
-- Memory and start-time targets wait for the step 4 baseline.
 
-## Next: step 4
-Baseline: private memory of all app processes at 1, 10 and 30 tabs; time to the shell's first paint. Build on
-`smoke.ps1` (hidden test copy + CDP). First check the first `lite.yml` run on GitHub and fix what fails there.
+## Next: step 5
+WinUI 3 with Mica on Windows (`FORK.md` › Design): one token file per theme, a generator for the Windows CSS, glass
+off behind the `.win.ts` seams, Mica under WinUI 3 only, system accent and light/dark, Segoe UI Variable. First
+check the first `lite.yml` run on GitHub and fix what fails there. Re-run `baseline.mjs` after the theme lands to
+see that first paint and shell memory did not regress.
