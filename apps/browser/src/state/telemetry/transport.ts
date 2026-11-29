@@ -5,6 +5,7 @@ import { APP_INGEST_KEY, INGEST_KEY_HEADER } from "@ardia/core";
 import { DEV_SEND_TEST_KEY, LOGS_URL } from "./config";
 import { logRequest, type RequestLogEntry } from "./requestLog";
 import { consentToken, counted } from "./choice";
+import { usesUpstreamServices } from "../../platform/upstreamServices";
 
 let app: SystemInfo | null = null;
 export const appInfo = () => (app ??= systemInfo());
@@ -38,7 +39,7 @@ const POST_HEADERS: Readonly<Record<string, string>> = { "Content-Type": "applic
 export async function post(kind: RequestLogEntry["kind"], body: string, count: number, signal?: AbortSignal): Promise<number> {
   const entry: RequestLogEntry = { at: new Date().toISOString(), kind, url: LOGS_URL, count, bytes: body.length, status: null };
   const consent = consentToken();
-  if (!mayPost(kind)) {
+  if (!mayPost(kind) || !usesUpstreamServices()) {
     logRequest({ ...entry, dryRun: true }, body);
     return 200;
   }

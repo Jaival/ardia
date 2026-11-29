@@ -29,6 +29,7 @@ import { discardRecording, discardTrace, lastRecordingStats, startRecording, sto
 import { SAVED_DRAFT_DOC, restoredDraft, savedDraftJson, savedDraftOf } from "./savedDraft";
 import { currentReport, initialReportState, patchDraft, patchReport, useReportSheet, type ReportSheetState } from "./store";
 import { NOT_SENT_STATUS, isBusy, restartReason, sendReport, type RestartReason, type UploadDeps, type UploadState } from "./upload";
+import { reportedOffSite } from "../../platform/upstreamServices";
 
 export const FEEDBACK_URL = "https://ardia.dev/api/feedback";
 const POST_TIMEOUT_MS = 30_000;
@@ -73,6 +74,7 @@ function restoreDraftOnce(): { recording: boolean } | null {
 }
 
 export function openReport(windowId: string | null, source: "menu" | "check_in" = "menu") {
+  if (reportedOffSite(windowId, source)) return;
   if (!windowId) return;
   if (currentReport().recording.phase === "recording") return;
   const restored = restoreDraftOnce();

@@ -1,0 +1,126 @@
+{
+  "productName": "Ardia Lite",
+  "appId": "dev.jaival.ardialite",
+  "launcher": "ArdiaLite.exe",
+  "scripts": {
+    "shell-layout.ps1": [
+      {
+        "from": "\"Ardia.exe\"",
+        "to": "\"ArdiaLite.exe\"",
+        "count": 2
+      }
+    ],
+    "launcher-identity.ps1": [
+      {
+        "from": "= \"Ardia\"",
+        "to": "= \"Ardia Lite\"",
+        "count": 6
+      },
+      {
+        "from": "\"Ardia.exe\"",
+        "to": "\"ArdiaLite.exe\"",
+        "count": 1
+      }
+    ],
+    "make-installer.ps1": [
+      {
+        "from": "Ardia.exe",
+        "to": "ArdiaLite.exe",
+        "count": 2
+      },
+      {
+        "from": "Ardia-Setup-",
+        "to": "ArdiaLite-Setup-",
+        "count": 1
+      },
+      {
+        "from": "make-installer: Ardia $Version",
+        "to": "make-installer: Ardia Lite $Version",
+        "count": 1
+      }
+    ],
+    "installer/Ardia.iss": [
+      {
+        "from": "AppId={{47A92F18-32B0-4548-A1EF-72C217FE1836}",
+        "to": "AppId=dev.jaival.ardialite",
+        "count": 1
+      },
+      {
+        "from": "AppName=Ardia",
+        "to": "AppName=Ardia Lite",
+        "count": 1
+      },
+      {
+        "from": "AppVerName=Ardia ",
+        "to": "AppVerName=Ardia Lite ",
+        "count": 1
+      },
+      {
+        "from": "AppPublisher=Ardia",
+        "to": "AppPublisher=Ardia Lite",
+        "count": 1
+      },
+      {
+        "from": "AppPublisherURL=https://ardia.dev",
+        "to": "AppPublisherURL=https://github.com/Jaival/ardia",
+        "count": 1
+      },
+      {
+        "from": "AppSupportURL=https://github.com/ardia-browser/ardia/issues",
+        "to": "AppSupportURL=https://github.com/Jaival/ardia/issues",
+        "count": 1
+      },
+      {
+        "from": "{localappdata}\\Programs\\Ardia",
+        "to": "{localappdata}\\Programs\\Ardia Lite",
+        "count": 1
+      },
+      {
+        "from": "OutputBaseFilename=Ardia-Setup-",
+        "to": "OutputBaseFilename=ArdiaLite-Setup-",
+        "count": 1
+      },
+      {
+        "from": "UninstallDisplayName=Ardia",
+        "to": "UninstallDisplayName=Ardia Lite",
+        "count": 1
+      },
+      {
+        "from": "Ardia.exe",
+        "to": "ArdiaLite.exe",
+        "count": 13
+      },
+      {
+        "from": "\"ApplicationName\"; ValueData: \"Ardia\"",
+        "to": "\"ApplicationName\"; ValueData: \"Ardia Lite\"",
+        "count": 2
+      },
+      {
+        "from": "\"ApplicationCompany\"; ValueData: \"Ardia\"",
+        "to": "\"ApplicationCompany\"; ValueData: \"Ardia Lite\"",
+        "count": 1
+      },
+      {
+        "from": "StartMenuInternet\\Ardia\"; ValueType: string; ValueName: \"\"; ValueData: \"Ardia\"",
+        "to": "StartMenuInternet\\Ardia\"; ValueType: string; ValueName: \"\"; ValueData: \"Ardia Lite\"",
+        "count": 1
+      },
+      {
+        "from": "{autoprograms}\\Ardia\"",
+        "to": "{autoprograms}\\Ardia Lite\"",
+        "count": 1
+      },
+      {
+        "from": "{autodesktop}\\Ardia\"",
+        "to": "{autodesktop}\\Ardia Lite\"",
+        "count": 1
+      },
+      {
+        "from": "Description: \"Open Ardia\"",
+        "to": "Description: \"Open Ardia Lite\"",
+        "count": 1
+      }
+    ]
+  },
+  "engine": []
+}

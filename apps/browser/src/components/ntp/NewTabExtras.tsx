@@ -8,6 +8,7 @@ import { ReleaseNotesPage, ReleaseNotesPostcard } from "./Postcard";
 import { TelemetryAsk } from "./TelemetryAsk";
 import { PeekCoversCards, usePeekClearance } from "./peekClearance";
 import { closeReleaseNotes, openReleaseNotes, retireReleaseNotes, usePendingReleaseNotes, useReleaseNotesPage } from "../../state/releaseNotes/releaseNotes";
+import { usesUpstreamServices } from "../../platform/upstreamServices";
 
 export type Frame = { x: number; y: number; width: number; height: number };
 
@@ -26,7 +27,7 @@ export function NewTabExtras({ size, bar }: { size: { width: number; height: num
       <Animated.View style={[StyleSheet.absoluteFill, clearance.leftShift]} pointerEvents="box-none">
         <PeekCoversCards.Provider value={clearance.coversLeft}>
           <CheckInBanner windowId={windowId} />
-          <TelemetryAsk windowId={windowId} size={size} bar={bar} />
+          {usesUpstreamServices() ? <TelemetryAsk windowId={windowId} size={size} bar={bar} /> : null}
         </PeekCoversCards.Provider>
       </Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, clearance.rightShift]} pointerEvents="box-none">

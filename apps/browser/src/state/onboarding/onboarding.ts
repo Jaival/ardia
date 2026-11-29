@@ -18,6 +18,7 @@ import { pluginsStepShown } from "./pluginsOffer";
 import { QUESTIONS, QUESTION_ORDER, type OnboardingStep, type Question, type QuestionId } from "./questionList";
 import { markCompleted, readSaved, saveOnboarding as save, type Saved } from "./onboardingDocument";
 import { holdWindowForIntro } from "./introWindow";
+import { usesUpstreamServices } from "../../platform/upstreamServices";
 
 export { QUESTIONS, QUESTION_ORDER, type OnboardingStep, type QuestionId };
 export {
@@ -46,7 +47,7 @@ export function questionsFor(step: OnboardingStep): Question[] {
   const state = useOnboarding.getState();
   const preset = draftPreset(state);
   const asked = preset && setsUpLikeBrowser(state.source) ? QUESTIONS[step].filter((q) => !answeredByPreset(q, preset)) : QUESTIONS[step];
-  const list = liquidGlass ? asked : asked.filter((q) => q.id !== "style");
+  const list = (liquidGlass ? asked : asked.filter((q) => q.id !== "style")).filter((q) => q.id !== "crash" || usesUpstreamServices());
   if (!list.some((q) => SIDEBAR_ONLY.includes(q.id))) return list;
   const b = useBrowser.getState();
   const { tabLayout } = resolveDraft(["tabLayout"], state.draft, preset, { ...b.settings, tabLayout: tabLayoutOf(b, state.windowId) }, b.settingsMeta.chosen);

@@ -28,6 +28,7 @@ import { PaneSubPage } from "./PaneSubPage";
 import { SyncSection } from "./SyncSection";
 import { UpdatesSection } from "./UpdatesSection";
 import { homeRelative } from "../../../lib/homePath";
+import { usesUpstreamServices } from "../../../platform/upstreamServices";
 
 const APP = "Ardia";
 
@@ -229,7 +230,7 @@ function CrashReportsSection() {
     <>
       <SectionHeader title="Crash reports" />
       <Group>
-        <ShareDiagnosticsToggle />
+        {usesUpstreamServices() ? <ShareDiagnosticsToggle /> : null}
         <Row anchor="general.crashDetails" onPress={() => goToSettingsPane("general", null, SETTINGS_DETAIL.crashDetails)} />
       </Group>
     </>
