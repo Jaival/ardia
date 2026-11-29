@@ -35,6 +35,8 @@ jobs:
       - name: Host tests, Windows mode
         working-directory: apps/desktop
         run: node scripts/host-tests.mjs win
+      - name: Agent guards
+        run: node --test scripts/fork/guard-kill-win.test.mjs
 
   windows:
     runs-on: windows-latest

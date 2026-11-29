@@ -64,6 +64,19 @@ This checkout is **Ardia Lite**, a personal fork of `ardia-browser/ardia` kept b
 - Upstream's release flow, nightly channel, TestFlight, site deploys, Bonzai, the vouch gate, `run-ci`, the team
   lists and issue claiming are upstream's.
 - Codex review is optional.
+- "Instrument what you ship": telemetry is off in our builds. Add no telemetry events or "What's Sent" copy;
+  leave upstream's existing events as they are.
+- "Orchestrate" and "Watch the agents": the owner's global rules decide subagents. The main thread does the work;
+  `sonnet-worker` only for three or more independent tasks, `check-runner` for long check output. No Opus
+  implementation agents, no `rsync` scratch copies, no 30-minute agent checks.
+- Mac test steps (`open -g`, LaunchServices, `lsregister`, `pmset`, `scripts/agent/build-app`, `engine-build`):
+  on Windows, run a hidden test copy with `scripts/fork/smoke.ps1 -App <dir>` (sets `ARDIA_BACKGROUND=1` and a
+  scratch `ARDIA_DATA_DIR`), or `pwsh scripts/fork/run-dev.ps1` when the owner wants to see it. Never start a
+  build on the default profile.
+- Safety hooks run for both Bash and PowerShell. `scripts/fork/guard-kill-win` adds the Windows kill commands
+  (`taskkill /IM`, `Stop-Process -Name`) to upstream's guards.
+- Upstream's `release`, `stats` and `elevenlabs` skills, and mattpocock's `diagnosing-bugs` and `research` (the
+  owner's `debug-loop` and `research-note` cover them), are off through `skillOverrides` in `.claude/settings.json`.
 
 ## Checks
 Narrowest first; the full set runs in CI on the fork (`.github/workflows/lite.yml`). Check out with LF line

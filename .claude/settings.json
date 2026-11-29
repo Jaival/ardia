@@ -7,10 +7,17 @@
   "enabledPlugins": {
     "mattpocock-skills@claude-plugins-official": true
   },
+  "skillOverrides": {
+    "release": "off",
+    "stats": "off",
+    "elevenlabs": "off",
+    "mattpocock-skills:diagnosing-bugs": "off",
+    "mattpocock-skills:research": "off"
+  },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
@@ -19,6 +26,10 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/agent/guard-kill"
+          },
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/fork/guard-kill-win"
           }
         ]
       }
