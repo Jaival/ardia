@@ -105,7 +105,78 @@
   --ardia-popover-warning: var(--lite-fill-system-critical);
 }
 
+:root[data-lite-theme] {
+  --lite-settings-window: var(--lite-settings-content);
+  --lite-settings-pane: var(--lite-settings-sidebar);
+}
+
+:root[data-lite-backdrop="mica"] {
+  --lite-settings-window: transparent;
+  --lite-settings-pane: transparent;
+}
+
+:root[data-lite-backdrop="mica"] body:has(.ardia-linux.utility) {
+  background: transparent;
+}
+
+:root[data-lite-theme] [style*="--lite-settings-window"] > div > [data-ardia-visual-effect]:first-child {
+  background-color: var(--lite-settings-pane) !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-lite-backdrop="mica"][data-lite-scheme="light"][data-lite-window-scheme="dark"],
+:root[data-lite-backdrop="mica"][data-lite-scheme="dark"][data-lite-window-scheme="light"] {
+  --lite-settings-window: var(--lite-settings-content);
+  --lite-settings-pane: var(--lite-settings-sidebar);
+}
+
 :root[data-lite-backdrop="mica"][data-lite-scheme="light"][data-lite-window-scheme="dark"] body,
 :root[data-lite-backdrop="mica"][data-lite-scheme="dark"][data-lite-window-scheme="light"] body {
   background: var(--lite-background-base);
+}
+
+@font-face {
+  font-family: "Roboto Flex";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("./fonts/RobotoFlex-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root[data-lite-backdrop="solid"] body {
+  background: var(--lite-background-base);
+}
+
+:root[data-lite-backdrop="solid"] [data-ardia-glass-base] {
+  background: var(--lite-background-base) !important;
+}
+
+:root[data-lite-backdrop="solid"] [data-ardia-glass-tint],
+:root[data-lite-backdrop="solid"] [data-ardia-film-grain] {
+  display: none;
+}
+
+:root[data-lite-theme="material3"] [data-lite-tile] {
+  background-color: var(--lite-tile-resting) !important;
+  transition: border-radius var(--lite-duration-normal) var(--lite-curve-standard), background-color var(--lite-duration-fast) linear;
+}
+
+:root[data-lite-theme="material3"] [data-lite-tile]:not([data-lite-selected="true"]) {
+  border-color: transparent !important;
+}
+
+:root[data-lite-theme="material3"] [data-lite-tile="hover"] {
+  background-color: var(--lite-tile-hover) !important;
+}
+
+:root[data-lite-theme="material3"] [data-lite-tile="pressed"] {
+  background-color: var(--lite-tile-hover) !important;
+  transition: border-radius var(--lite-duration-normal) var(--lite-curve-standard);
+}
+
+:root[data-lite-theme="material3"] [data-lite-tile="active"] {
+  background-color: var(--lite-tile-active) !important;
+  border-radius: var(--lite-radius-tile-active) !important;
+  color: var(--lite-tile-on-active);
 }

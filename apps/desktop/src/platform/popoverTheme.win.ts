@@ -1,10 +1,13 @@
 import "./win/themes/winui3.vars.css";
+import "./win/themes/material3.vars.css";
 import "./win/themes/lite.skin.css";
-import { DEFAULT_LITE_THEME, followLiteScheme } from "./win/liteTheme";
+import { currentLiteTheme, followLiteScheme, followStoredLiteTheme, markLiteTheme, subscribeLiteTheme } from "./win/liteTheme";
 
 export function applyPopoverTheme() {
   const root = document.documentElement;
-  root.dataset.liteTheme = DEFAULT_LITE_THEME;
+  markLiteTheme(root, currentLiteTheme());
+  followStoredLiteTheme(window);
+  subscribeLiteTheme(() => markLiteTheme(root, currentLiteTheme()));
   const query = matchMedia("(prefers-color-scheme: dark)");
   followLiteScheme(root, () => query.matches, (changed) => {
     query.addEventListener("change", changed);

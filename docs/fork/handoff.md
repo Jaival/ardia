@@ -95,6 +95,48 @@ Read `FORK.md` first: it holds every decision. This note is the state of the wor
   The full `baseline.mjs` run: 151 / 233 / 337 / 644 MB at shell, 1, 10, 30 tabs; warm first paint 1180 ms. The
   control also reads ~1.17 s today, so the gap to step 4's 944 ms comes from the machine, not the theme.
 
+## Done: step 6, Material 3 Expressive on Windows (2026-11-29, not committed yet)
+- **Mockup first** (owner's call): WinUI 3 vs Material 3 in the shell and Settings. Owner picks: seed `#0078D4`, row
+  name "Style", keep the pinned-tile shape morph, less round than the mockup, **no pills everywhere**.
+- **Tokens:** `design/tokens/material3.json`, M3 tonal-spot roles from seed `#0078D4` (made once with
+  `@material/material-color-utilities` in a scratch folder; not a repo dependency), plus a few blends (hover, pressed)
+  and fixed warning/success. `"backdrop": "solid"`. Shape: 12 (rows, tabs, controls, tiles, toolbar), 16 (panels,
+  active pinned tile), 20 (sheets). Only the switch track stays round. Type: Roboto Flex, body 14. Motion: M3 standard
+  and emphasized curves, 100–400 ms, no overshoot.
+- **Generator:** a token file's `skin` map names its tokens for the `--lite-*` variables `lite.skin.css` reads, so
+  every theme answers the same names (WinUI 3 output unchanged). `shape.tileActive` → `--lite-radius-tile-active`.
+- **Roboto Flex** bundled: `platform/win/themes/fonts/RobotoFlex-latin.woff2` (85 KB, latin, wght + opsz axes, OFL
+  in `OFL.txt` beside it). It loads only when Material 3 is on.
+- **Choice and live switch:** `liteTheme.ts` keeps the choice in `localStorage["ardia-lite.theme"]` (every
+  `chrome://ardia` window shares it); `chooseLiteTheme` stores it and tells this window, a `storage` event tells
+  the others. The shell re-applies with `applyLiteTheme` + `reconcileConfig(false)`; popovers re-mark the root.
+  Unknown or missing value → WinUI 3 (the Windows default).
+- **Picker:** new `apps/browser/src/components/settings/panes/lookRows.ts` (a registry, null on Mac and Linux) and 3
+  lines in `Appearance.tsx` render it under "Theme". `platform/win/LiteThemePicker.tsx` registers from
+  `shellTheme.win.ts`: "Style", WinUI 3 / Material 3 picture choices. Not in Settings search yet (would need an
+  upstream row in `appearanceRows.ts`).
+- **Solid backdrop:** body and glass-base surfaces get `background.base` (surfaceContainer); tint and grain hidden.
+  The Mica guard only acts under `mica`.
+- **Pinned tiles:** desktop `TileFace.tsx` `FlatTile` (1 line) tags `data-lite-tile` (rest/hover/pressed/active) and
+  `data-lite-selected`. Under Material 3 the skin gives tonal fills and morphs the active tile 12 → 16 px with the
+  standard curve. Note: that `FlatTile` hard-codes its colors, so the theme roles for pinned tiles never reached it.
+- **Tools:** `look.mjs --theme <name>` and `baseline.mjs --theme <name>` (stored during the first run; the first run
+  itself paints the default).
+- **Verified:** typecheck; `build:win`; host tests win 1360/0 and linux 1415/0; `test:graph` 25/25;
+  `liteTheme.test.mjs` 8/8 (both themes pass upstream's checks, stored choice, cross-window event, no corner over
+  20). Hidden instance: Material 3 persists across reload, solid body `#EDEDF4` / `#1D2024`, Roboto Flex loaded;
+  clicking "Material 3" in Settings switched the open shell live (selected tab secondaryContainer, 12 px); pinned
+  tiles 12 px resting / primaryContainer active. Captures: shell light (CDP) and dark (real window).
+- **Speed and memory:** interleaved A/B, same build, 3 rounds, 1 tab. Shell private working set 151–154 MB in both,
+  1 tab 177–191 MB in both. Warm paint round 1: WinUI 3 1105–1418 ms, Material 3 1071–1408 ms; rounds 2–3 were noisy
+  for both (1.0–3.8 s). No measurable difference. Full `baseline.mjs --theme material3`: 151 / 160 / 332 / 642 MB at
+  shell, 1, 10, 30 tabs; warm first paint median 1170 ms.
+- **Not done:** light-mode real window capture of Material 3 (this PC runs dark); NTP chips and the Go button stay
+  capsules (upstream shape, both themes).
+- **Conventions check (`apps/browser` test) has 3 violations from steps 2 and 5**, not covered by `lite.yml`:
+  imports in `NewTabExtras.tsx` and `General.tsx` (the step-2 `upstreamServices` guards) and a bare sleep in
+  `window-shot.ps1`. Fix them and add `src/conventions.test.mjs` to the fork CI.
+
 ## Facts learned
 - Machine: Windows 11 x64, Node 26 (repo asks for 24, works), pnpm 12.21.0 installed globally (no corepack).
 - `typecheck`, `build:win` and `test:graph` (25/25, ~100 s) pass on upstream `e7a498954`.
@@ -141,14 +183,31 @@ Read `FORK.md` first: it holds every decision. This note is the state of the wor
 - **System accent color.** Needs an engine host call (e.g. `ArdiaShell.systemAccent` reading the DWM accent, plus an
   event on change). Then `liteTheme.ts` derives the `accent.*` tokens from it at startup. This is the first engine
   change the fork would need; bundle it with the data-folder engine build if that option is chosen.
-- **Settings window stays opaque.** Its fill is `look.windowFill` in upstream's `components/settings/tokens.ts`
-  (`#1E1E1E`/light), not a theme role. Mica there needs an upstream edit or a role; low value (rare window).
 - **Motion tokens** reach only the desktop CSS. RN motion (`components/ui/motion.ts`) isn't part of the theme file
   format, so controls keep upstream's motion (already press-first, no overshoot).
 
-## Next: step 6
-Material 3 Expressive on Windows (`FORK.md` › Design): add `design/tokens/material3.json` (M3 color roles from the
-system accent as seed, tonal surfaces, no Mica: `"backdrop": "solid"`), register it in `LITE_THEMES`, and add the
-Settings picker (Appearance pane; the "Theme" row already means light/dark, so name it "Style" or "Design").
-Switching is live: `setBuiltInTheme` + `reconcileConfig(false)`. Roboto Flex is bundled on Windows. Check the
-Mica guard and the glass-surface skin under a solid backdrop. Re-run `baseline.mjs` and an A/B against WinUI 3.
+## Next: Windows polish (Android on hold)
+The owner paused Android (steps 7 and 8) until the Windows build is finished. Work the open items above first.
+
+### Done: Settings window follows the Lite theme (2026-11-29, not committed yet)
+- No upstream edit. `platform/win/liteSettingsWindow.ts` (called from `shellTheme.win.ts`) points upstream's
+  `settingsColors` `windowFill` and `sidebarDivider` at `var(--lite-settings-window)` / `var(--lite-settings-divider)`
+  (react-native-web passes `var()` colors through). The CSS variables switch with `data-lite-theme` and
+  `data-lite-scheme`, so the Style picker and light/dark change the open window live, no re-render.
+- Token files gained skin names `settings.content`, `settings.sidebar`, `settings.divider`. WinUI 3:
+  `background.base` / `stroke.divider`. Material 3: content `surface`, sidebar `surfaceContainer` (same as the
+  shell), divider `outlineVariant`; cards stay `surfaceContainerLow`.
+- `lite.skin.css`: under Mica the fill, the sidebar's VisualEffect and the utility window's body are transparent,
+  so Mica shows as in the shell; the same scheme guard (app appearance ≠ system) switches them to the solid
+  `settings.*` colors. Under Material 3 they are always solid.
+- `look.mjs --settings` opens Settings (Ctrl+,) and captures that window (`settings-<scheme>.png`,
+  `settings-window.png` with `--window`).
+- Verified: typecheck; `build:win`; `liteTheme.test.mjs` 9/9; host tests win 1361/0; `test:graph` 25/25. Hidden
+  instance: WinUI 3 light fill `#F3F3F3` (guard), dark transparent over Mica; Material 3 light `#F8F9FF`/sidebar
+  `#EDEDF4`, dark `#111318`/`#1D2024`; clicking Style › Material 3 inside Settings switched its fill at once.
+- Not covered: the Import window keeps upstream's `importColors.windowFill` (same fix would apply).
+
+## Later: step 7
+Material 3 Expressive on Android (`FORK.md` › Design): extend `scripts/fork/themes.mjs` to write Compose values from
+`design/tokens/material3.json` (Material You dynamic color on Android 12+, the token palette as fallback), and make it
+the Android default.

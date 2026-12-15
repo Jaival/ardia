@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Usage: node scripts/fork/look.mjs [--app <dir>] [--out <dir>] [--port 9336] [--settle 6] [--eval <expression>] [--window] [--keep]
+// Usage: node scripts/fork/look.mjs [--app <dir>] [--out <dir>] [--port 9336] [--settle 6] [--theme <name>] [--eval <expression>] [--window] [--settings] [--keep]
 //
 // Starts an assembled Ardia Lite build as a hidden test instance on a scratch data folder, then for light and dark
 // (prefers-color-scheme emulated over CDP) saves a screenshot of the shell to <out>/shell-<scheme>.png and prints
 // what --eval returns in each scheme. Mica comes from the window manager, so a CDP screenshot shows the page's own
 // pixels only: a transparent shell reads as white there. --window also saves <out>/window.png, the window as the screen
 // shows it with Mica, in the system's own light or dark (scripts/fork/window-shot.ps1; it raises the window without
-// focusing it). --keep leaves the instance running. Extra engine switches come from LOOK_EXTRA_ARGS.
+// focusing it). --theme stores that Ardia Lite style (winui3, material3) and reloads the shell before the captures.
+// --settings opens Settings (Ctrl+,) and captures that window instead of the shell, to <out>/settings-<scheme>.png and
+// <out>/settings-window.png. --keep leaves the instance running. Extra engine switches come from LOOK_EXTRA_ARGS.
 // --app defaults to %LOCALAPPDATA%\ArdiaLiteDev\ArdiaLite (scripts/fork/run-dev.ps1 assembles it).
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -22,7 +24,9 @@ const { values } = parseArgs({
     port: { type: "string", default: "9336" },
     settle: { type: "string", default: "6" },
     eval: { type: "string" },
+    theme: { type: "string" },
     window: { type: "boolean", default: false },
+    settings: { type: "boolean", default: false },
     keep: { type: "boolean", default: false },
     help: { type: "boolean", default: false },
   },
@@ -47,17 +51,17 @@ delete env.ARDIA_INSTANCE;
 const child = spawn(launcher, ["--ardia-shell=webui", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", ...(process.env.LOOK_EXTRA_ARGS ? process.env.LOOK_EXTRA_ARGS.split(" ") : [])], { env, detached: true, stdio: "ignore" });
 child.unref();
 
-async function shellTarget() {
-  const deadline = Date.now() + 90_000;
+async function ardiaTarget(skip = new Set(), seconds = 90) {
+  const deadline = Date.now() + seconds * 1000;
   while (Date.now() < deadline) {
     try {
       const targets = await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(2000) })).json();
-      const shell = targets.find((target) => target.type === "page" && target.url.startsWith("chrome://ardia") && !target.url.includes("popover"));
-      if (shell) return shell;
+      const found = targets.find((target) => target.type === "page" && target.url.startsWith("chrome://ardia") && !target.url.includes("popover") && !skip.has(target.id));
+      if (found) return found;
     } catch {}
     await pause(500);
   }
-  throw new Error(`look: no chrome://ardia page on port ${port} within 90 s`);
+  throw new Error(`look: no ${skip.size ? "new " : ""}chrome://ardia page on port ${port} within ${seconds} s`);
 }
 
 function connect(url) {
@@ -99,27 +103,42 @@ async function quit() {
 }
 
 try {
-  const shell = await connect((await shellTarget()).webSocketDebuggerUrl);
+  const shellPage = await ardiaTarget();
+  const shell = await connect(shellPage.webSocketDebuggerUrl);
   await shell.send("Runtime.enable");
   await pause(Number(values.settle) * 1000);
+  if (values.theme) {
+    await shell.send("Runtime.evaluate", { expression: `localStorage.setItem("ardia-lite.theme", ${JSON.stringify(values.theme)})` });
+    await shell.send("Page.reload");
+    await pause(Number(values.settle) * 1000);
+  }
+  let page = shell;
+  if (values.settings) {
+    for (const type of ["rawKeyDown", "keyUp"]) await shell.send("Input.dispatchKeyEvent", { type, modifiers: 2, key: ",", code: "Comma", windowsVirtualKeyCode: 188 });
+    page = await connect((await ardiaTarget(new Set([shellPage.id]), 30)).webSocketDebuggerUrl);
+    await page.send("Runtime.enable");
+    await pause(Number(values.settle) * 1000);
+  }
+  const prefix = values.settings ? "settings" : "shell";
   for (const scheme of ["light", "dark"]) {
-    await shell.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+    await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
     await pause(1500);
-    const { data: png } = await shell.send("Page.captureScreenshot", { format: "png" });
-    const file = join(out, `shell-${scheme}.png`);
+    const { data: png } = await page.send("Page.captureScreenshot", { format: "png" });
+    const file = join(out, `${prefix}-${scheme}.png`);
     writeFileSync(file, Buffer.from(png, "base64"));
     console.log(`${scheme}: ${file}`);
     if (values.eval) {
-      const result = await shell.send("Runtime.evaluate", { expression: values.eval, awaitPromise: true, returnByValue: true });
+      const result = await page.send("Runtime.evaluate", { expression: values.eval, awaitPromise: true, returnByValue: true });
       console.log(`${scheme} eval: ${JSON.stringify(result.exceptionDetails ? result.exceptionDetails.exception?.description : result.result.value)}`);
     }
   }
   if (values.window) {
-    await shell.send("Emulation.setEmulatedMedia", { features: [] });
+    await page.send("Emulation.setEmulatedMedia", { features: [] });
     await pause(1500);
-    const shot = spawnSync("pwsh", ["-NoProfile", "-File", fileURLToPath(new URL("./window-shot.ps1", import.meta.url)), "-ProcessId", String(child.pid), "-Out", join(out, "window.png")], { encoding: "utf8", timeout: 30_000 });
+    const shot = spawnSync("pwsh", ["-NoProfile", "-File", fileURLToPath(new URL("./window-shot.ps1", import.meta.url)), "-ProcessId", String(child.pid), "-Out", join(out, `${values.settings ? "settings-" : ""}window.png`)], { encoding: "utf8", timeout: 30_000 });
     console.log((shot.stdout || shot.stderr || "window-shot: no output").trim());
   }
+  if (page !== shell) page.close();
   shell.close();
 } finally {
   if (!values.keep) await quit();

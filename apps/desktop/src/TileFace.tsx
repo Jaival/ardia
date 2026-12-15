@@ -67,6 +67,7 @@ function FlatTile({ width, active, selected, hovered, pressed, children }: FaceS
   const colors = theme.dark ? DARK : LIGHT;
   return (
     <View
+      {...({ dataSet: { liteTile: pressed ? "pressed" : active ? "active" : hovered ? "hover" : "rest", liteSelected: selected ? "true" : "false" } } as object)}
       style={{
         width,
         height: layout.pinnedHeight,

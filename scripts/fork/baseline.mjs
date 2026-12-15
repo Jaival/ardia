@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage: node scripts/fork/baseline.mjs [--app <dir>] [--launches 5] [--tabs 1,10,30] [--settle 15] [--samples 3] [--port 9335] [--out <file.json>]
+// Usage: node scripts/fork/baseline.mjs [--app <dir>] [--launches 5] [--tabs 1,10,30] [--settle 15] [--samples 3] [--port 9335] [--theme <name>] [--out <file.json>]
 //
 // Measures an assembled Ardia Lite build in a hidden test instance on a scratch copy and a scratch data folder:
 //   - time from spawning the launcher to the shell's first paint ("shell painted" in the launch log), first run on a
@@ -7,6 +7,8 @@
 //   - private memory of every app process at each tab count: commit (Private Bytes) and private working set (what
 //     Task Manager's Memory column shows), total and per process kind.
 // Each tab loads a local page from its own loopback address (127.0.0.N), so every tab is its own site, as on the web.
+// --theme stores that Ardia Lite style (winui3, material3) during the first run, so the warm launches and the memory
+// runs use it; the first run itself paints the default style.
 // --app defaults to %LOCALAPPDATA%\ArdiaLiteDev\ArdiaLite (scripts/fork/run-dev.ps1 assembles it).
 
 import { spawn, spawnSync } from "node:child_process";
@@ -25,13 +27,14 @@ const options = {
   settle: "15",
   samples: "3",
   port: "9335",
+  theme: "",
   out: "",
 };
 const argv = process.argv.slice(2);
 for (let index = 0; index < argv.length; index++) {
   const flag = argv[index];
   if (flag === "--help" || flag === "-h") {
-    console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 11).map((line) => line.replace(/^\/\/ ?/, "")).join("\n"));
+    console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 13).map((line) => line.replace(/^\/\/ ?/, "")).join("\n"));
     process.exit(0);
   }
   const key = flag.replace(/^--/, "");
@@ -234,7 +237,7 @@ const result = {
   measuredAt: new Date().toISOString(),
   build: existsSync(join(options.app, "Ardia.build.json")) ? JSON.parse(readFileSync(join(options.app, "Ardia.build.json"), "utf8")) : null,
   machine: spawnSync("pwsh", ["-NoProfile", "-Command", "$c = Get-CimInstance Win32_Processor | Select-Object -First 1; $o = Get-CimInstance Win32_OperatingSystem; \"$($c.Name.Trim()) | $([math]::Round($o.TotalVisibleMemorySize / 1MB)) GB | $($o.Caption) $($o.BuildNumber)\""], { encoding: "utf8" }).stdout.trim(),
-  settings: { launches, tabCounts, settleSeconds: settleMs / 1000, samples },
+  settings: { launches, tabCounts, settleSeconds: settleMs / 1000, samples, theme: options.theme || null },
   firstPaint: { firstRunMs: null, warmMs: [], warmMedianMs: null },
   memory: {},
 };
@@ -247,6 +250,11 @@ try {
     if (run === 0) result.firstPaint.firstRunMs = ms;
     else result.firstPaint.warmMs.push(ms);
     await pause(3000);
+    if (run === 0 && options.theme) {
+      const first = await Shell.connect();
+      await first.eval(`localStorage.setItem("ardia-lite.theme", ${JSON.stringify(options.theme)})`);
+      first.close();
+    }
     await quit();
   }
   if (result.firstPaint.warmMs.length) result.firstPaint.warmMedianMs = median(result.firstPaint.warmMs);

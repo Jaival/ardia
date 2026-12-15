@@ -5,7 +5,9 @@
 //   apps/desktop/src/platform/win/themes/<name>.theme.ts  upstream's theme file format (colour roles per appearance,
 //                                                          type and corner radii), applied as the built-in theme
 //   apps/desktop/src/platform/win/themes/<name>.vars.css  the same tokens as CSS custom properties (--lite-*) for the
-//                                                          desktop CSS, light by default, dark under data-lite-scheme
+//                                                          desktop CSS, light by default, dark under data-lite-scheme;
+//                                                          a token file's "skin" map names its tokens for the variables
+//                                                          lite.skin.css reads, so every theme answers the same names
 // --check writes nothing and fails when a generated file differs from what the tokens give.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -61,12 +63,14 @@ function varsCss(tokens) {
     ["--lite-font-size-caption", `${tokens.type.sizes.caption}px`],
     ["--lite-radius-control", `${tokens.shape.control}px`],
     ["--lite-radius-overlay", `${tokens.shape.overlay}px`],
+    ...(tokens.shape.tileActive === undefined ? [] : [["--lite-radius-tile-active", `${tokens.shape.tileActive}px`]]),
     ...Object.entries(tokens.motion.duration).map(([name, ms]) => [`--lite-duration-${name}`, `${ms}ms`]),
     ...Object.entries(tokens.motion.curve).map(([name, curve]) => [varName(`curve.${name}`), curve]),
   ];
   const mode = (name) => [
     ["color-scheme", name],
     ...Object.entries(tokens.color[name]).map(([token, value]) => [varName(token), value]),
+    ...Object.entries(tokens.skin ?? {}).map(([skin, ref]) => [varName(skin), resolveRole(tokens, name, `skin ${skin}`, ref)]),
     ...Object.entries(tokens.elevation[name]).map(([level, shadow]) => [varName(`elevation.${level}`), shadow]),
   ];
   return [block(scope, [...shared, ...mode("light")]), block(`${scope}[data-lite-scheme="dark"]`, mode("dark"))].join("\n");

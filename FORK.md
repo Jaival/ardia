@@ -86,6 +86,20 @@ endings (`git config core.autocrlf false`): some tests read sources and expect `
 - `pnpm -C apps/desktop exec node scripts/host-tests.mjs win` (or only the test files a change touches)
 - `pnpm -C apps/desktop test:graph`
 
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on the fork, `Jaival/ardia` (never upstream). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md` and `docs/adr/`, created when first needed. See `docs/agents/domain.md`.
+
 ## Order of work
 1. Branches, skills, this file.
 2. Rename to Ardia Lite; upstream services off.

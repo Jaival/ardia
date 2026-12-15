@@ -178,6 +178,11 @@
     "progressTrack": "stroke.controlStrong",
     "toastFill": "background.flyout"
   },
+  "skin": {
+    "settings.content": "background.base",
+    "settings.sidebar": "background.base",
+    "settings.divider": "stroke.divider"
+  },
   "numbers": {
     "light": {
       "grain": 0,

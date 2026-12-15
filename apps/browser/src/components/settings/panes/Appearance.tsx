@@ -17,6 +17,7 @@ import { FrameSlider, TabCornersSlider } from "./FrameSlider";
 import { BookmarksBarRow } from "./BookmarksBarSection";
 import { InterfaceSizeControl } from "./InterfaceSize";
 import { WindowButtonsPicker } from "./WindowButtonsPicker";
+import { PlatformLookRows } from "./lookRows";
 import { modePreview, stylePreview } from "../tokens";
 import { APP_ICON_SIZE, appIconChoices, chooseAppIcon } from "../../../state/settings/paneData";
 import { useResource } from "../../../state/settings/resources";
@@ -110,6 +111,7 @@ function LookSection() {
   const style = useSettings((s) => s.interfaceStyle);
   const glow = useSettings((s) => s.selectedTabGlow);
   const topApp = useSettings((s) => s.selectedTopApp);
+  const LookRows = PlatformLookRows();
   return (
     <>
       <SectionHeader title="Look" />
@@ -123,6 +125,7 @@ function LookSection() {
             </Box>
           </FormField>
         </Anchor>
+        {LookRows ? <LookRows /> : null}
         <Anchor id="appearance.interfaceStyle" shape="card">
           <FormField label={setting("appearance.interfaceStyle").title}>
             <Box row gap="xl">
